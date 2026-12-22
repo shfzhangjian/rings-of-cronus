@@ -1,0 +1,4 @@
+/node_modules/
+/offline/
+/src/*.wav
+npm-debug.log*

@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070e19">
+<title>Rings of Cronus • Ascendant</title>
+<meta name="description" content="Skate a ribbon of ice through a planetary ring. Jump between drifting ice islands, fly alongside the fleet and take over the 90-second tour at any moment.">
+<link rel="canonical" href="https://jasonmichalas.github.io/rings-of-cronus/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jasonmichalas.github.io/rings-of-cronus/">
+<meta property="og:title" content="Rings of Cronus • Ascendant">
+<meta property="og:description" content="Skate a ribbon of ice through a planetary ring. Jump between drifting ice islands, fly alongside the fleet and take over the 90-second tour at any moment.">
+<meta property="og:image" content="https://jasonmichalas.github.io/rings-of-cronus/cover.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="670">
+<meta property="og:image:alt" content="A skater in a red suit spins above a gap in the ice with a fleet of ships and a ringed planet behind.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Rings of Cronus • Ascendant">
+<meta name="twitter:description" content="Skate a ribbon of ice through a planetary ring. Jump between drifting ice islands, fly alongside the fleet and take over the 90-second tour at any moment.">
+<meta name="twitter:image" content="https://jasonmichalas.github.io/rings-of-cronus/cover.jpg">
+<meta name="twitter:image:alt" content="A skater in a red suit spins above a gap in the ice with a fleet of ships and a ringed planet behind.">
+<link rel="icon" type="image/svg+xml" href="./orbit.svg">
+<link rel="preload" href="./cronus.js" as="script">
+<link rel="preload" as="image" href="./cloud.png">
+<link rel="preload" as="image" href="./ice.png">
+<link rel="preload" as="image" href="./matter.png">
+<style>
+:root{
+ --cyan:#a8f3ff;--orange:#ff5928;--edge:#b1ecff49;--panel:#071322dd;
+ --l:max(5vw,env(safe-area-inset-left));--r:max(4vw,env(safe-area-inset-right));
+ --top:max(12px,env(safe-area-inset-top));--edgeY:max(5dvh,env(safe-area-inset-bottom));
+}
+*{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#060d18;color:#fff;overflow:hidden;font:15px Arial,Helvetica,sans-serif}
+canvas{display:block;width:100vw;height:100dvh}
+svg{width:1.18em;height:1.18em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;flex:none}
+button{color:#fff;font:700 14px Arial,Helvetica,sans-serif;letter-spacing:.015em;cursor:pointer;background:var(--panel);border:1px solid var(--edge);
+ min-height:47px;border-radius:9px;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+ padding:0 17px;pointer-events:auto;box-shadow:0 2px 6px #0002}
+button:focus-visible{outline:2px solid white;outline-offset:3px}
+button.padFocus{outline:2px solid var(--cyan);outline-offset:2px;box-shadow:0 0 0 2px #071322,0 0 18px #42c8ff52}
+button:active{background:#315571}
+button:disabled{opacity:.68;cursor:default}
+button[hidden]{display:none}
+#load{position:fixed;inset:0;z-index:5;overflow:hidden;isolation:isolate;display:flex;align-items:center;
+ background:radial-gradient(ellipse at 74% 48%,#25486b66 0%,transparent 55%),linear-gradient(140deg,#02050b,#0d1b2b 59%,#060814)}
+#load[hidden]{display:none}
+#orbitArt{position:absolute;z-index:-1;top:50%;left:75%;transform:translate(-50%,-50%);width:99vw;height:auto;stroke:none;fill:none}
+#starDust{position:absolute;inset:0;width:100%;height:100%;z-index:-2;stroke:none;opacity:.81}
+#loadInfo{margin-left:var(--l);max-width:45%;text-shadow:0 2px 6px #000b}
+#loadInfo small{font:700 clamp(11px,1vw,17px) monospace;color:var(--cyan);letter-spacing:.21em;display:flex;align-items:center;gap:12px}
+#loadInfo small i{display:inline-block;width:2em;height:1px;background:#a5d7e889}
+#loadInfo strong{display:block;font:italic 1000 clamp(56px,8.5vw,160px)/1 Arial,Helvetica,sans-serif;letter-spacing:-.06em;margin:.07em 0 .36em}
+#phase{display:flex;align-items:center;gap:11px;letter-spacing:.17em;font:700 clamp(11px,1vw,16px)/1.4 monospace;text-transform:uppercase}
+#stage{width:3.7em;height:10px;display:inline-block;transform:skewX(-19deg);background:linear-gradient(to right,#ff662b var(--progress,25%),#8bd6ff42 0);mask-image:repeating-linear-gradient(to right,black 0 20%,transparent 20% 25%);flex:none}
+#phaseHint{font-size:clamp(13px,1.15vw,18px);line-height:1.55;color:#d4edff;max-width:31em;margin-top:12px}
+#phaseHint:empty{display:none}
+#reload{margin-top:14px}
+#sunProbe{animation:throb 2.4s ease-in-out infinite alternate}
+@keyframes throb{from{opacity:.45}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#sunProbe{animation:none}}
+@media(max-aspect-ratio:9/10){
+ #load{align-items:flex-end;background:radial-gradient(ellipse at 59% 29%,#25486b78,transparent 58%),linear-gradient(157deg,#0d1420,#07111c 61%,#03060a)}
+ #orbitArt{left:58%;top:29%;width:min(171vw,104dvh)}
+ #loadInfo{margin:0 7vw max(11dvh,env(safe-area-inset-bottom));max-width:86vw}
+ #loadInfo strong{font-size:min(16vw,11dvh)}
+}
+@media(max-height:400px) and (min-aspect-ratio:9/10){
+ #loadInfo strong{margin-bottom:12px;font-size:min(12vw,17dvh)}
+ #loadInfo{max-width:55%}
+ #phase{letter-spacing:.08em}
+ #phaseHint{margin-top:5px;font-size:12px}
+ #reload{margin-top:6px;min-height:44px}
+}
+#ui,#touch{position:fixed;inset:0;visibility:hidden;pointer-events:none}
+#ui{background:linear-gradient(0deg,#020817f5,#06173188 22%,transparent 50%)}
+#ui.paused{background:linear-gradient(0deg,#020817fa,#06162e99 41%,#040c1f10 80%)}
+#intro,#help{position:absolute;bottom:var(--edgeY);text-shadow:0 2px 6px #000b}
+#intro{left:var(--l);max-width:calc(100vw - var(--l) - var(--r))}
+#series{display:flex;align-items:center;gap:11px;color:var(--cyan);font:700 12px monospace;letter-spacing:.17em}
+#series svg{width:31px;height:24px;stroke-width:1.7}
+#series span{display:inline-block;width:25px;height:1px;background:#a5d7e889}
+#title{font:italic 1000 clamp(58px,6.6vw,126px)/.98 Arial,Helvetica,sans-serif;letter-spacing:-.052em;margin:4px 0 0}
+#guide{font-size:15px;line-height:1.4;margin:13px 0 17px;font-weight:500;max-width:38em}
+#journey,#opts{display:flex;gap:7px;flex-wrap:wrap}
+#go{background:var(--orange);border-color:#ff8a4d;font-weight:900;padding:0 22px}
+#watch svg{fill:var(--cyan);stroke:none}
+#place{color:#daf7ff}
+#place svg{width:13px;height:13px}
+#light,#capture{padding:0 13px;color:var(--cyan);min-width:66px}
+#light span,#capture span{font-size:12px}
+#light svg,#capture svg{width:16px;height:16px}
+#capture{min-width:121px}
+#ui:not(.paused) #capture,#ui.paused #light{display:none}
+#opts{display:none;margin-top:8px}
+#opts button{font-size:13px;letter-spacing:.01em;min-height:44px;background:#10273aed;color:#dbf8ff;justify-content:flex-start;padding:0 14px}
+#opts button#again{color:#ffcca2}
+#help{right:var(--r);display:grid;grid-template-columns:auto auto;gap:8px 19px;align-items:center;letter-spacing:.005em;font-size:13px}
+#help span{display:flex;align-items:center;gap:8px}
+#help b{color:var(--cyan);font:700 12px monospace;display:inline-block;min-width:43px;letter-spacing:.04em}
+#msg{position:fixed;bottom:8%;left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none;color:white;background:#091628da;border:1px solid #cae9ff44;border-radius:18px;font:700 11px monospace;letter-spacing:.08em;padding:8px 15px}
+#msg:empty{display:none}
+#listen{position:fixed;top:var(--top);left:50%;transform:translateX(-50%);background:var(--panel);color:var(--cyan);font-size:13px;min-height:44px}
+@media(hover:hover){
+ button:hover,#opts button:hover{background:#25455e;border-color:#a1eaffaa}
+ #go:hover{background:#ff743e}
+}
+@media (min-width:701px){#opts{grid-template-columns:repeat(3,minmax(140px,1fr));max-width:520px}}
+@media(max-width:980px),(max-height:520px),(pointer:coarse){#help{display:none}}
+@media(max-height:520px){
+ :root{--edgeY:max(14px,env(safe-area-inset-bottom))}
+ #title{font-size:46px}
+ #guide{margin:6px 0 10px;font-size:13px}
+ #series{font-size:11px}
+ #ui.paused #series{display:none}
+ #ui.paused #title{font-size:32px}
+}
+@media(max-width:700px),(max-height:520px){
+ :root{--l:max(4vw,calc(env(safe-area-inset-left) + 10px));--r:max(4vw,calc(env(safe-area-inset-right) + 10px))}
+ #ui{background:linear-gradient(0deg,#03070ff7,#0a142877 35%,transparent 65%)}
+ button,#opts button{min-height:44px;font-size:13px;padding:0 12px;gap:6px}
+ #go{padding:0 17px}
+ #opts{grid-template-columns:repeat(3,1fr);max-width:500px}
+ #guide{font-size:14px}
+ #title{font-size:clamp(46px,14vw,62px)}
+ #series{gap:9px;font-size:11px}
+ #ui.paused{background:linear-gradient(0deg,#020817ff,#06162eb8 45%,#040c1f20 93%)}
+}
+@media(max-width:550px){
+ #guide{margin:9px 0 14px;font-size:13px}
+ #journey{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);max-width:min(100%,390px)}
+ #journey button{padding:0 6px;min-width:0}
+ #place{grid-row:2;grid-column:1}
+ #light,#capture{grid-column:2;grid-row:2}
+ #opts{grid-template-columns:1fr 1fr;max-width:390px}
+ #opts button{font-size:12px;justify-content:center;padding:0 4px}
+ #guide,#intro{width:calc(100vw - var(--l) - var(--r))}
+ #light span{font-size:13px}
+ #ui.paused #title{font-size:42px}
+ #ui.paused #series{display:none}
+}
+@media(max-width:550px) and (max-height:550px){
+ :root{--edgeY:max(10px,env(safe-area-inset-bottom))}
+ #ui.paused #guide{display:none}
+ #ui.paused #title{margin:0 0 8px;font-size:28px}
+ #opts,#journey{gap:5px}
+ #guide{margin:5px 0 8px}
+ button,#opts button{font-size:12px}
+}
+@media(max-height:355px) and (min-width:551px){
+ #ui.paused #guide{display:none}
+ #ui.paused #title{margin-bottom:10px}
+ #title{font-size:36px}
+}
+@media (pointer:coarse){
+ #msg{bottom:max(83px,calc(65px + env(safe-area-inset-bottom)));font-size:11px}
+}
+#touch{--sideL:max(14px,calc(env(safe-area-inset-left) + 7px));--sideR:max(14px,calc(env(safe-area-inset-right) + 7px));--floor:max(19px,calc(env(safe-area-inset-bottom) + 9px))}
+#touch>div{display:flex;gap:7px;position:absolute;align-items:center}
+#touch button{box-shadow:0 2px 6px #0003;padding:0;min-width:49px;min-height:49px;border:1px solid #fff9;border-radius:28px;font-size:13px;background:#071324ac;color:white;letter-spacing:.015em}
+#touch button svg{width:20px;height:20px;stroke-width:2.1}
+#touch #nav{top:var(--top);right:var(--sideR)}
+#touch #nav button,#touch #turn button{min-width:44px;min-height:44px}
+#touch #turn{left:var(--sideL);top:var(--top)}
+#touch #signal{color:#b9f4ff;border-color:#95d7f0a8;padding:0 15px}
+#touch #signal.lit,#touch button.pressed,#touch #tricks button.pressed{background:#b4f7ffeb;color:#061827;border-color:#e5feff}
+#touch #drive{left:var(--sideL);bottom:var(--floor)}
+#touch #tricks{right:var(--sideR);bottom:var(--floor)}
+#touch #tricks button{min-width:66px}
+#touch button[data-key=KeyE]{background:#ff5829ed;font-weight:900}
+@media(max-width:425px){
+ #touch{--sideL:max(10px,env(safe-area-inset-left));--sideR:max(10px,env(safe-area-inset-right))}
+ #touch button{min-width:45px;min-height:47px}
+ #touch #tricks button{min-width:57px}
+ #touch>div{gap:5px}
+}
+@media(max-width:365px){
+ #touch #drive{display:grid;grid-template-columns:repeat(2,47px)}
+ #touch #drive button:nth-child(-n+2){grid-row:2}
+ #touch #tricks button{min-width:65px}
+ #msg{bottom:max(137px,calc(126px + env(safe-area-inset-bottom)))}
+}
+</style>
+</head>
+<body>
+<div id="load">
+ <svg id="starDust" aria-hidden="true">
+  <defs>
+   <pattern id="dots" width="379" height="271" patternUnits="userSpaceOnUse">
+    <path d="M37 110h.1m160 74h.1M212 197h.1M23 118h.1M126 146h.1M290 55h.1M221 62h.1M328 254h.1M211 259h.1M303 203h.1M31 188h.1M82 34h.1M116 222h.1M25 14h.1M172 44h.1M368 79h.1M36 232h.1M292 118h.1M356 157h.1M175 240h.1" stroke="#bfd8f9" opacity=".58" stroke-width="1.25"/>
+    <path d="M50 254h.1M256 71h.1M110 100h.1M347 192h.1" stroke="#ffe0bf" stroke-width="1.65"/>
+   </pattern>
+  </defs><rect width="100%" height="100%" fill="url(#dots)"/>
+ </svg>
+ <svg id="orbitArt" viewBox="-640 -378 1280 756" aria-hidden="true">
+  <defs>
+   <linearGradient id="tides" x1="0" x2="0" y1="0" y2="1">
+    <stop stop-color="#ffce96"/><stop offset=".14" stop-color="#ef9867"/><stop offset=".2" stop-color="#ffcf9c"/>
+    <stop offset=".26" stop-color="#c76e51"/><stop offset=".28" stop-color="#ea8756"/><stop offset=".31" stop-color="#aa5340"/>
+    <stop offset=".4" stop-color="#ec985c"/><stop offset=".43" stop-color="#ffd495"/><stop offset=".51" stop-color="#d47a54"/>
+    <stop offset=".56" stop-color="#b1554d"/><stop offset=".65" stop-color="#d98d68"/><stop offset="1" stop-color="#18243d"/>
+   </linearGradient>
+   <radialGradient id="fall" cx=".78" cy=".84" r=".95">
+    <stop stop-color="#030712"/><stop offset=".62" stop-color="#08111f" stop-opacity=".99"/>
+    <stop offset=".79" stop-color="#1b1b2b" stop-opacity=".85"/><stop offset=".93" stop-color="#2a2030" stop-opacity=".44"/>
+    <stop offset="1" stop-color="#401536" stop-opacity=".06"/>
+   </radialGradient>
+   <radialGradient id="halo">
+    <stop offset=".55" stop-color="#ffb360" stop-opacity=".39"/><stop offset=".68" stop-color="#f06541" stop-opacity=".095"/><stop offset="1" stop-color="#f6663d" stop-opacity="0"/>
+   </radialGradient>
+   <radialGradient id="beacon">
+    <stop stop-color="#fff"/><stop offset=".13" stop-color="#fff6c8"/><stop offset=".29" stop-color="#ffb375" stop-opacity=".85"/>
+    <stop offset=".58" stop-color="#ff6c30" stop-opacity=".24"/><stop offset="1" stop-color="#ff643c" stop-opacity="0"/>
+   </radialGradient>
+   <linearGradient id="track" x1="0" x2="1" y1="0" y2="0">
+    <stop stop-color="#fff6d5"/><stop offset=".2" stop-color="#eaa975"/><stop offset=".51" stop-color="#997976"/>
+    <stop offset=".74" stop-color="#577497"/><stop offset="1" stop-color="#89cfff"/>
+   </linearGradient>
+   <g id="band" stroke="url(#track)" stroke-linecap="butt">
+    <path d="M-436 0a436 86 0 0 0 872 0" opacity=".76"/>
+    <path d="M-421 0a421 83 0 0 0 842 0" stroke-width="2.5" opacity=".59"/>
+    <path d="M-397 0a397 78 0 0 0 794 0" stroke-width="4" opacity=".9"/>
+    <path d="M-377 0a377 74 0 0 0 754 0" opacity=".54"/>
+    <path d="M-354 0a354 69 0 0 0 708 0" stroke-width="5.5" opacity=".67"/>
+    <path d="M-331 0a331 64 0 0 0 662 0" stroke-width="1.2"/>
+    <path d="M-318 0a318 62 0 0 0 636 0" opacity=".8"/>
+    <path d="M-281 0a281 55 0 0 0 562 0" stroke-width="7" opacity=".36"/>
+    <path d="M-253 0a253 49 0 0 0 506 0" stroke-width="1" opacity=".6"/>
+   </g>
+  </defs>
+  <g transform="rotate(-27)">
+   <ellipse rx="493" ry="97" stroke="#bbdfff" stroke-dasharray="1 9" opacity=".58"/>
+   <ellipse rx="530" ry="104" stroke="#7ab6ea" stroke-width=".8" opacity=".27"/>
+   <use href="#band" transform="scale(1 -1)"/>
+   <circle r="304" cy="-20" cx="-64" fill="url(#halo)"/>
+   <circle r="189" fill="url(#tides)"/>
+   <circle r="189.5" fill="url(#fall)"/>
+   <path d="M-183 -50A190 190 0 0 1 124 -144" stroke="#ffd199" opacity=".68" stroke-width="1.5"/>
+   <circle r="15" cy="-126" cx="-279" fill="url(#fall)"/>
+   <use href="#band"/>
+   <circle cx="-249" cy="72" r="44" fill="url(#beacon)" id="sunProbe"/>
+   <circle cx="-249" cy="72" r="4.6" fill="white"/>
+   <circle cx="127" cy="94" r="3" fill="#d2f3ff"/>
+   <circle cx="-391" cy="-59" r="2" fill="#fffada"/>
+  </g>
+ </svg>
+ <div id="loadInfo">
+  <small>RINGS OF<i></i>ASCENDANT</small>
+  <strong>CRONUS</strong>
+  <div id="phase" role="status"><i id="stage" aria-hidden="true"></i><span id="phaseText">Forming the rings</span></div>
+  <div id="phaseHint"></div>
+  <button type="button" id="reload" hidden>Reload game</button>
+ </div>
+</div>
+<div id="ui">
+ <div id="intro">
+  <small id="series"><svg viewBox="0 0 36 26" aria-hidden="true"><circle cx="18" cy="13" r="10"/><path d="M8.2 12.2C3.6 14.8.7 18 2 19.5s10.1-.1 18.1-3.5S35.6 8.2 34 6.7c-1-1-3.7-.7-7.5.2"/></svg>RINGS OF<span></span>ASCENDANT</small>
+  <h1 id="title">CRONUS</h1>
+  <p id="guide">Skate the rings.</p>
+  <div id="journey">
+   <button id="go"><span>Ride</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></button>
+   <button id="watch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3 21 12 6 21Z"/></svg><span>Watch 1:30</span></button>
+   <button id="place" title="Next starting point"><span>First Light</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
+   <button id="light" title="Toggle detail"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 8 10-5 10 5-10 5ZM2 12l10 5 10-5M2 16l10 5 10-5"/></svg><span>High</span></button>
+   <button id="capture" title="Save a photo without menus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h3l2-3h6l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z"/><circle cx="12" cy="12.5" r="4.25"/></svg><span aria-live="polite">Save photo</span></button>
+  </div>
+  <div id="opts"><button id="sound"></button><button id="steer"></button><button id="cruise"></button><button id="roll"></button><button id="quality"></button><button id="again">Restart</button></div>
+ </div>
+ <div id="help"><span><b>A D</b> Carve</span><span><b>W S</b> Push / brake</span><span><b>SPACE</b> Jump</span><span><b>SHIFT</b> Boost jump</span><span><b>Q E</b> Spin</span><span><b>R</b> Retry</span><span><b>P</b> Pause</span><span><b>M</b> Sound</span><span><b>C</b> Cruise</span><span><b>V</b> Side camera</span><span><b>X</b> Turn around</span><span><b>F</b> Signal</span><span><b>1–0</b> Travel</span><span><b>DRAG</b> Look around</span></div>
+</div>
+<div id="msg" role="status"></div>
+<button id="listen" hidden>Enable sound</button>
+<div id="touch">
+ <div id="turn"><button data-key="KeyX" aria-label="Turn around"><svg viewBox="0 0 24 24"><path d="M19 19V9a6.5 6.5 0 0 0-13 0v9m-4-4 4 4 4-4"/></svg></button></div>
+ <div id="nav">
+  <button id="signal" data-key="KeyF" aria-label="Call survey drone">Signal</button>
+  <button data-key="KeyP" aria-label="Pause"><svg viewBox="0 0 24 24"><path stroke-width="3.5" d="M8.5 5v14m7-14v14"/></svg></button>
+ </div>
+ <div id="drive">
+  <button data-key="KeyA" aria-label="Carve left"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+  <button data-key="KeyD" aria-label="Carve right"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+  <button data-key="KeyW" aria-label="Push and boost"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+  <button data-key="KeyS" aria-label="Brake"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+ </div>
+ <div id="tricks"><button data-key="Space">Jump</button><button data-key="KeyE">Spin</button></div>
+</div>
+<script>
+document.getElementById('reload').onclick=()=>location.reload()
+window.bootError=(detail)=>{
+ document.getElementById('load').hidden=false
+ document.getElementById('phaseText').textContent='Unable to start'
+ document.getElementById('phaseHint').textContent=detail
+ document.getElementById('reload').hidden=false
+}
+window.onerror=(msg,s,l,c)=>{
+ if(!window.ready)window.bootError(/WebGL|canvas context/i.test(msg)?
+   'Open in Chrome or Edge with WebGL 2 and graphics acceleration enabled.':String(msg).slice(0,170))
+}
+</script>
+<script src="./cronus.js" defer onerror="window.bootError('The game download was interrupted. Check your connection and reload.')"></script>
+</body></html>

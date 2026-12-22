@@ -1,0 +1,16 @@
+{
+  "name": "rings-of-cronus",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "node build.cjs",
+    "offline": "node build.cjs --offline",
+    "test": "node build.cjs --check"
+  },
+  "dependencies": {
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
