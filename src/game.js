@@ -41,11 +41,11 @@ if(!film){
   recovering=true
   pauseForGPU?.()
   $('#ui').inert=$('#touch').inert=true
-  progress('Restoring graphics',1,window.ready?'Your place is saved while the display reconnects.':'Waiting for the display to reconnect.')
+  progress('正在恢复图形',1,window.ready?'显示重连期间你的位置已保存。':'等待显示重连。')
   clearTimeout(retryTimer)
   retryTimer=setTimeout(()=>{
    if(!recovering)return
-   $('#phaseHint').textContent='You can keep waiting. Reloading starts a new session.'
+   $('#phaseHint').textContent='可以继续等待。重新加载将开始新会话。'
    $('#reload').hidden=false
   },10000)
  })
@@ -66,11 +66,11 @@ if(!film){
    recovering=false
    $('#ui').inert=$('#touch').inert=false
    if(window.ready)$('#load').hidden=true
-   else progress('Forming the rings',1)
+   else progress('正在成形环带',1)
    resumeBoot?.();resumeBoot=null
   }catch(error){
    console.error(error)
-   window.bootError('The graphics device could not reconnect. Reloading starts a new session.')
+   window.bootError('图形设备无法重连。重新加载将开始新会话。')
   }
  })
 }
@@ -2614,7 +2614,7 @@ gl_FragColor=vec4(uvec4(word,word>>8u,word>>16u,word>>24u)&uvec4(255u))*(1./255.
 if(deepExport){
  packedRGB=new T.WebGLRenderTarget(size.x,size.y,{type:T.UnsignedByteType,depthBuffer:false,magFilter:T.NearestFilter,minFilter:T.NearestFilter,generateMipmaps:false})
  window.readX2BGR10=buffer=>{
-  if(buffer.byteLength!==packedRGB.width*packedRGB.height*4)throw Error('Incorrect export dimensions')
+  if(buffer.byteLength!==packedRGB.width*packedRGB.height*4)throw Error('导出尺寸不正确')
   renderer.readRenderTargetPixels(packedRGB,0,0,packedRGB.width,packedRGB.height,buffer)
  }
 }
@@ -2675,7 +2675,7 @@ draw();return {t:time,s:state.s,p:rider.root.position.toArray(),tris:totals.tria
 window.events=()=>fxEvents;window.summary=()=>({...state,flight:!!state.flight})
 
 
-const starts=[0,5.1,13.1,22.94,33.28,46.6,54.72,63,71.5,83.1].map(t=>t*SPD),names=['First Light','The Fracture','Mirror Array','Divided Sea','Standing Wave','Eclipse Garden','The Bell','Fast Orbit','Slipway','Helios']
+const starts=[0,5.1,13.1,22.94,33.28,46.6,54.72,63,71.5,83.1].map(t=>t*SPD),names=['初光','裂界','镜阵','分海','驻波','蚀园','钟鸣','疾轨','船坞','赫利俄斯']
 // A pause photo is a fresh render of the frozen scene. Never change the
 // pose, draw the HTML controls into the shot or advance the game clock.
 function photoSize(){
@@ -2692,12 +2692,12 @@ function photoFrame(){
   if(!low)rt.samples=min(4,renderer.capabilities.maxSamples)
   renderer.setSize(w,h,false)
   paintFrame()
-  if(recovering||renderer.getContext().isContextLost()||c.width!==w||c.height!==h)throw Error('Graphics buffer unavailable')
+  if(recovering||renderer.getContext().isContextLost()||c.width!==w||c.height!==h)throw Error('图形缓冲区不可用')
   // toBlob snapshots the pixels at call time. Put the live buffers back
   // immediately so the PNG encoder never holds up a subsequent Resume.
   return new Promise((resolve,reject)=>c.toBlob(blob=>{
    if(blob?.size)resolve(blob)
-   else reject(Error('PNG encoding unavailable'))
+   else reject(Error('PNG 编码不可用'))
   },'image/png'))
  }finally{
   if(!low)rt.samples=samples
@@ -2757,7 +2757,7 @@ function controls(){
  capture.onclick=async()=>{
   if(mode!=='pause'||takingPhoto||recovering)return
   clearTimeout(photoReset)
-  takingPhoto=true;photoLabel.textContent='Saving…'
+  takingPhoto=true;photoLabel.textContent='保存中…'
   const filename='Cronus - '+names[zone]+' - '+time.toFixed(2)+'s.png'
   try{
    const blob=await photoFrame()
@@ -2765,19 +2765,19 @@ function controls(){
    link.href=url;link.download=filename;link.hidden=true
    document.body.append(link);link.click();link.remove()
    setTimeout(()=>URL.revokeObjectURL(url),30000)
-   photoLabel.textContent='Photo ready'
+   photoLabel.textContent='照片已保存'
   }catch(error){
    console.warn('Photo unavailable',error)
-   photoLabel.textContent='Try again'
+   photoLabel.textContent='重试'
   }finally{
    takingPhoto=false
-   photoReset=setTimeout(()=>{photoLabel.textContent='Save photo'},2300)
+   photoReset=setTimeout(()=>{photoLabel.textContent='保存照片'},2300)
   }
  }
  const listen=$('#listen')
  listen.onclick=()=>{if(audio?.blocked&&!muted)audio.play(time);listen.blur()}
  const help=$('#help'),keyList=[...help.children]
- const buttonList=[['L','Carve'],['RT','Push'],['R','Look around'],['LT','Brake'],['A','Jump'],['X','Boost jump'],['LB RB','Spin'],['Y','Signal'],['L3','Turn around'],['R3','Camera'],['VIEW','Retry'],['MENU','Pause']].map(([key,label])=>{
+ const buttonList=[['L','刻滑'],['RT','推进'],['R','环视'],['LT','刹车'],['A','跳跃'],['X','加速跳'],['LB RB','旋转'],['Y','信号'],['L3','掉头'],['R3','相机'],['VIEW','重试'],['MENU','暂停']].map(([key,label])=>{
   let span=document.createElement('span'),b=document.createElement('b')
   b.textContent=key;span.append(b,label);return span
  })
@@ -2814,10 +2814,10 @@ function controls(){
  }
  function guide(){
   const paused=mode==='pause',spectating=paused&&saved==='watch'
-  status.textContent=usingPad?(spectating?'A to select   ·   B to resume   ·   Take over to skate':'A to select   ·   LB / RB to change starting point'):
-   spectating?'Resume the film or take control of the skater.':
-   touch?(paused?'Hold + for bigger jumps. Drag on the right to look around.':'Swipe on the left to steer. Tap Spin to jump and turn.'):
-   paused?'Resume here or choose another starting point.':'Tap Q or E with Space to spin. Hold Shift to boost.'
+  status.textContent=usingPad?(spectating?'A 选择   ·   B 继续   ·   接管即可滑行':'A 选择   ·   LB / RB 切换起点'):
+   spectating?'继续播放影片，或接管滑板者。':
+   touch?(paused?'按住 + 跳得更高。在右侧拖动环视。':'在左侧滑动转向。点按旋转以跳跃转体。'):
+   paused?'在此继续，或选择其他起点。':'按 Q 或 E 配合空格旋转。按住 Shift 加速。'
  }
  function sync(){
  let visible=mode==='menu'||mode==='pause'
@@ -2826,19 +2826,19 @@ function controls(){
  screen.style.visibility=touch&&mode==='ride'?'visible':'hidden'
  const paused=mode==='pause',spectating=paused&&saved==='watch'
  hud.classList.toggle('paused',paused)
- if(paused&&!recovering)capture.title='Save a clean '+photoSize().join(' × ')+' PNG'
- $('#watch span').textContent=spectating?'Take over':'Watch 1:30'
- $('#go span').textContent=paused?'Resume':'Ride'
- $('#title').textContent=mode==='pause'?'PAUSED':'CRONUS'
- $('#roll').textContent='Roll · '+(lowRoll?'reduced':'normal')
- $('#quality').textContent='Detail · '+(low?'light':'high')
- $('#steer').textContent='Steering · '+(steer===1?'normal':steer<1?'gentle':'sharp')
- $('#cruise').textContent=cruise?'Explore · slow':'Explore · fast'
- $('#sound').textContent=muted?'Sound · off':'Sound · on'
+ if(paused&&!recovering)capture.title='保存无菜单 '+photoSize().join(' × ')+' PNG'
+ $('#watch span').textContent=spectating?'接管':'观赏 1:30'
+ $('#go span').textContent=paused?'继续':'滑行'
+ $('#title').textContent=mode==='pause'?'已暂停':'CRONUS'
+ $('#roll').textContent='晃动 · '+(lowRoll?'减弱':'正常')
+ $('#quality').textContent='画质 · '+(low?'流畅':'高')
+ $('#steer').textContent='转向 · '+(steer===1?'正常':steer<1?'柔和':'灵敏')
+ $('#cruise').textContent=cruise?'探索 · 慢速':'探索 · 快速'
+ $('#sound').textContent=muted?'声音 · 关':'声音 · 开'
  $('#place span').textContent=String(zone+1).padStart(2,'0')+'  ·  '+names[zone]
- $('#place').setAttribute('aria-label',names[zone]+'. Switch start to '+names[(zone+1)%starts.length])
- $('#light span').textContent=low?'Light FX':'High FX'
- $('#light').setAttribute('aria-label','Detail '+(low?'light. Switch to high':'high. Switch to light'))
+ $('#place').setAttribute('aria-label',names[zone]+'。切换到起点 '+names[(zone+1)%starts.length])
+ $('#light span').textContent=low?'特效 · 流畅':'特效 · 高'
+ $('#light').setAttribute('aria-label',(low?'画质流畅。切换到高':'画质高。切换到流畅'))
  opt.style.display=paused?'grid':'none'
  guide()
  if(visible){hint.textContent='';audio?.stop()}
@@ -2889,7 +2889,7 @@ function controls(){
  $('#place').onclick=()=>chapter(1)
  if(!graded){
   for(let button of [$('#light'),$('#quality')]){
-   button.disabled=true;button.title='This browser supports Light FX.'
+   button.disabled=true;button.title='此浏览器仅支持流畅特效。'
   }
  }
  $('#light').onclick=$('#quality').onclick=()=>{
@@ -3110,20 +3110,20 @@ function controls(){
  const needsGesture=audio?.blocked&&!muted
  if(listen.hidden===needsGesture)listen.hidden=!needsGesture
  if(mode==='ride'){
- let s=state.s/SPD;let note=state.pivotQueued?'TURNING AT NEXT LANDING':state.v<.36&&time-state.pivot>1.37?(touch?'＋   TO MOVE':'W    /    PUSH OFF'):s>56.5&&s<58.26&&!touch?'F    /    RING THE BELL':s>=23&&s<25?'CARVE LEFT OR RIGHT':cruise&&time-goTime<2?(touch?'EXPLORING':'EXPLORING   /   C FOR SPEED'):''
+ let s=state.s/SPD;let note=state.pivotQueued?'将在下一落点转弯':state.v<.36&&time-state.pivot>1.37?(touch?'＋   TO MOVE':'W    /    蹬地起步'):s>56.5&&s<58.26&&!touch?'F    /    鸣钟':s>=23&&s<25?'向左或向右刻滑':cruise&&time-goTime<2?(touch?'探索中':'探索中   /   C 提速'):''
  if(stoppedAt>=0){
   let age=time-stoppedAt
   note=orbitView.held||time<state.signal||age>5.7?'':
-   age>2.65?(touch?'DRAG TO LOOK   /   + TO MOVE':'DRAG TO LOOK   /   W TO PUSH OFF'):
-   abs(s-58.4)<2.4?(touch?'TAP RING BELL':'F    /    RING THE BELL'):
-   touch?'TAP SIGNAL TO CALL THE DRONE':'V   /   CLOSE VIEW     F   /   CALL DRONE'
-  if(note&&usingPad)note=age>2.65?'R   /   LOOK     RT   /   PUSH OFF':
-   abs(s-58.4)<2.4?'Y   /   RING THE BELL':'R3   /   CLOSE VIEW     Y   /   SIGNAL'
+   age>2.65?(touch?'拖动环视   /   + 移动':'拖动环视   /   W 蹬地起步'):
+   abs(s-58.4)<2.4?(touch?'点按鸣钟':'F    /    鸣钟'):
+   touch?'点按信号呼叫探测器':'V   /   近距视角     F   /   呼叫探测器'
+  if(note&&usingPad)note=age>2.65?'R   /   环视     RT   /   蹬地起步':
+   abs(s-58.4)<2.4?'Y   /   鸣钟':'R3   /   近距视角     Y   /   信号'
  }else if(usingPad){
-  if(s>56.5&&s<58.26)note='Y   /   RING THE BELL'
-  else if(note.includes('EXPLORING'))note='EXPLORING'
+  if(s>56.5&&s<58.26)note='Y   /   鸣钟'
+  else if(note.includes('探索中'))note='探索中'
  }
- if(touch){let signal=document.getElementById('signal'),bell=abs(s-58.4)<2.4,label=bell?'Ring bell':'Signal';if(signal.textContent!==label){signal.textContent=label;signal.setAttribute('aria-label',bell?'Ring the bell':'Call survey drone')}signal.classList.toggle('lit',bell||state.signal>time)}
+ if(touch){let signal=document.getElementById('signal'),bell=abs(s-58.4)<2.4,label=bell?'鸣钟':'信号';if(signal.textContent!==label){signal.textContent=label;signal.setAttribute('aria-label',bell?'敲响钟':'呼叫探测无人机')}signal.classList.toggle('lit',bell||state.signal>time)}
  if(hint.textContent!==note)hint.textContent=note
  }else hint.textContent=''
  frames++;pace+=dt
@@ -3144,11 +3144,11 @@ if(!film){
  try{audio=makeMusic();audio?.stop()}catch(e){console.warn('Audio preloading unavailable',e)}
 }
 getStock().then(async()=>{
-await loadStep('Carving the ice',2)
+await loadStep('刻制冰面',2)
 space();buildPath()
-await loadStep('Assembling the fleet',3)
+await loadStep('组装舰队',3)
 details();slipway();makeDust();if(!film)scout();flush();staticBatches()
-await loadStep('Lighting the course',4)
+await loadStep('点亮赛道',4)
 // Compile the wave, wheel spray and the bell's lit surfaces before the
 // player can move. A narrow portrait lens first sees the bell shader at
 // 52.13 s. Reset the route, trails and camera after these offscreen frames.

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070e19">
-<title>Rings of Cronus • Ascendant</title>
+<title>克罗努斯之环 • 飞升</title>
 <meta name="description" content="Skate a ribbon of ice through a planetary ring. Jump between drifting ice islands, fly alongside the fleet and take over the 90-second tour at any moment.">
 <link rel="canonical" href="https://jasonmichalas.github.io/rings-of-cronus/">
 <meta property="og:type" content="website">
@@ -249,33 +249,33 @@ button[hidden]{display:none}
  <div id="loadInfo">
   <small>RINGS OF<i></i>ASCENDANT</small>
   <strong>CRONUS</strong>
-  <div id="phase" role="status"><i id="stage" aria-hidden="true"></i><span id="phaseText">Forming the rings</span></div>
+  <div id="phase" role="status"><i id="stage" aria-hidden="true"></i><span id="phaseText">正在成形环带</span></div>
   <div id="phaseHint"></div>
-  <button type="button" id="reload" hidden>Reload game</button>
+  <button type="button" id="reload" hidden>重新加载游戏</button>
  </div>
 </div>
 <div id="ui">
  <div id="intro">
   <small id="series"><svg viewBox="0 0 36 26" aria-hidden="true"><circle cx="18" cy="13" r="10"/><path d="M8.2 12.2C3.6 14.8.7 18 2 19.5s10.1-.1 18.1-3.5S35.6 8.2 34 6.7c-1-1-3.7-.7-7.5.2"/></svg>RINGS OF<span></span>ASCENDANT</small>
   <h1 id="title">CRONUS</h1>
-  <p id="guide">Skate the rings.</p>
+  <p id="guide">滑行于环带之间。</p>
   <div id="journey">
-   <button id="go"><span>Ride</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></button>
-   <button id="watch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3 21 12 6 21Z"/></svg><span>Watch 1:30</span></button>
-   <button id="place" title="Next starting point"><span>First Light</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
-   <button id="light" title="Toggle detail"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 8 10-5 10 5-10 5ZM2 12l10 5 10-5M2 16l10 5 10-5"/></svg><span>High</span></button>
-   <button id="capture" title="Save a photo without menus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h3l2-3h6l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z"/><circle cx="12" cy="12.5" r="4.25"/></svg><span aria-live="polite">Save photo</span></button>
+   <button id="go"><span>滑行</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></button>
+   <button id="watch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3 21 12 6 21Z"/></svg><span>观赏 1:30</span></button>
+   <button id="place" title="切换下一个起点"><span>初光</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
+   <button id="light" title="切换画质"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 8 10-5 10 5-10 5ZM2 12l10 5 10-5M2 16l10 5 10-5"/></svg><span>高</span></button>
+   <button id="capture" title="保存无菜单照片"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h3l2-3h6l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z"/><circle cx="12" cy="12.5" r="4.25"/></svg><span aria-live="polite">保存照片</span></button>
   </div>
-  <div id="opts"><button id="sound"></button><button id="steer"></button><button id="cruise"></button><button id="roll"></button><button id="quality"></button><button id="again">Restart</button></div>
+  <div id="opts"><button id="sound"></button><button id="steer"></button><button id="cruise"></button><button id="roll"></button><button id="quality"></button><button id="again">重新开始</button></div>
  </div>
- <div id="help"><span><b>A D</b> Carve</span><span><b>W S</b> Push / brake</span><span><b>SPACE</b> Jump</span><span><b>SHIFT</b> Boost jump</span><span><b>Q E</b> Spin</span><span><b>R</b> Retry</span><span><b>P</b> Pause</span><span><b>M</b> Sound</span><span><b>C</b> Cruise</span><span><b>V</b> Side camera</span><span><b>X</b> Turn around</span><span><b>F</b> Signal</span><span><b>1–0</b> Travel</span><span><b>DRAG</b> Look around</span></div>
+ <div id="help"><span><b>A D</b> 刻滑</span><span><b>W S</b> 推进 / 刹车</span><span><b>SPACE</b> 跳跃</span><span><b>SHIFT</b> 加速跳</span><span><b>Q E</b> 旋转</span><span><b>R</b> 重试</span><span><b>P</b> 暂停</span><span><b>M</b> 声音</span><span><b>C</b> 巡航</span><span><b>V</b> 侧视角</span><span><b>X</b> 掉头</span><span><b>F</b> 信号</span><span><b>1–0</b> 传送</span><span><b>DRAG</b> 环视</span></div>
 </div>
 <div id="msg" role="status"></div>
-<button id="listen" hidden>Enable sound</button>
+<button id="listen" hidden>启用声音</button>
 <div id="touch">
  <div id="turn"><button data-key="KeyX" aria-label="Turn around"><svg viewBox="0 0 24 24"><path d="M19 19V9a6.5 6.5 0 0 0-13 0v9m-4-4 4 4 4-4"/></svg></button></div>
  <div id="nav">
-  <button id="signal" data-key="KeyF" aria-label="Call survey drone">Signal</button>
+  <button id="signal" data-key="KeyF" aria-label="呼叫探测无人机">信号</button>
   <button data-key="KeyP" aria-label="Pause"><svg viewBox="0 0 24 24"><path stroke-width="3.5" d="M8.5 5v14m7-14v14"/></svg></button>
  </div>
  <div id="drive">
@@ -284,7 +284,7 @@ button[hidden]{display:none}
   <button data-key="KeyW" aria-label="Push and boost"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
   <button data-key="KeyS" aria-label="Brake"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
  </div>
- <div id="tricks"><button data-key="Space">Jump</button><button data-key="KeyE">Spin</button></div>
+ <div id="tricks"><button data-key="Space">跳跃</button><button data-key="KeyE">旋转</button></div>
 </div>
 <script>
 document.getElementById('reload').onclick=()=>location.reload()
